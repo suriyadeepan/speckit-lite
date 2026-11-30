@@ -2,6 +2,7 @@
 """Install this repository's skills into the current user's Codex skill directory."""
 
 import argparse
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -16,9 +17,31 @@ def main() -> int:
         action="store_true",
         help="replace existing installed copies of these skills",
     )
+    parser.add_argument(
+        "--project",
+        type=Path,
+        help="copy AGENTS.template.md into this project as AGENTS.md",
+    )
+    parser.add_argument(
+        "--model-routing",
+        action="store_true",
+        help="include the optional model-routing section in the project AGENTS.md",
+    )
     args = parser.parse_args()
 
+    if args.model_routing and not args.project:
+        parser.error("--model-routing requires --project")
+
     repo = Path(__file__).resolve().parent
+    project = args.project.expanduser().resolve() if args.project else None
+    template = repo / "AGENTS.template.md"
+    if project and not project.is_dir():
+        print(f"Project directory does not exist: {project}", file=sys.stderr)
+        return 1
+    if project and not template.is_file():
+        print(f"Missing agent instructions template: {template}", file=sys.stderr)
+        return 1
+
     destination_root = Path.home() / ".agents" / "skills"
     destination_root.mkdir(parents=True, exist_ok=True)
 
@@ -37,6 +60,23 @@ def main() -> int:
             shutil.rmtree(destination)
         shutil.copytree(source, destination)
         copied.append(name)
+
+    if project:
+        destination = project / "AGENTS.md"
+        if destination.exists() and not args.update:
+            print(f"AGENTS.md already exists (unchanged): {destination}")
+            print("Use --update to replace it.")
+        else:
+            content = template.read_text(encoding="utf-8")
+            if not args.model_routing:
+                content = re.sub(
+                    r"\n?<!-- Optional section: include with setup\.py --model-routing -->\n## Model routing\n.*?(?=\Z)",
+                    "\n",
+                    content,
+                    flags=re.DOTALL,
+                )
+            destination.write_text(content, encoding="utf-8")
+            print(f"Installed project instructions: {destination}")
 
     if copied:
         print(f"Installed: {', '.join(copied)}")
