@@ -12,17 +12,23 @@ I built these lightweight Codex skills to bring a clear, traceable feature workf
 - **plan** — Turn requirements into an approved plan and ordered TODO.
 - **tasks** — Generate a dependency-ordered, traceable TODO from an approved plan.
 
-`AGENTS.md` contains the repository workflow guidance these skills refer to. It covers Git status, staging, commit and push rules, and workflow through `$orchestrate` and `$decide`, alongside testing, debugging, and infrastructure/security safeguards. It is intended to be copied into a project where you want these conventions applied; review and adapt it to that project's workflow first.
+`AGENTS.template.md` is the source for optional project-level `AGENTS.md` guidance. It covers Git status, staging, commit and push rules, workflow through `$orchestrate` and `$decide`, testing, debugging, and infrastructure/security safeguards. Review and adapt the copied file to the target project's workflow.
 
 ## Install
 
-Requirements: Python 3.8 or newer. Clone the repository once, then run the installer. It installs the skills into `~/.agents/skills/` and can copy `AGENTS.md` into a project folder.
+Requirements: Python 3.8 or newer. Clone the repository once, then run the installer. It installs the skills into `~/.agents/skills/` and can copy `AGENTS.template.md` into a project as `AGENTS.md`. Model routing is optional and is included only when you pass `--model-routing` with `--project`.
 
 macOS or Linux:
 
 ```sh
 git clone https://github.com/suriyadeepan/speckit-lite.git
 python speckit-lite/setup.py --project /path/to/your/project
+```
+
+To include the optional model-routing section:
+
+```sh
+python speckit-lite/setup.py --project /path/to/your/project --model-routing
 ```
 
 On systems where the command is `python3`:
@@ -38,7 +44,7 @@ git clone https://github.com/suriyadeepan/speckit-lite.git
 py .\speckit-lite\setup.py --project "C:\path\to\your\project"
 ```
 
-Review the copied `AGENTS.md` and adapt it to the project as needed. On Windows, skills are installed under the current user's home directory.
+Review the copied `AGENTS.md` and adapt it to the project as needed. On Windows, skills are installed under the current user's home directory. `--model-routing` requires `--project`.
 
 To update or replace already installed skills, run:
 
@@ -63,7 +69,7 @@ For the complete lifecycle, use `$orchestrate`: it runs planning, waits for plan
 
 ## Manual install
 
-Copy a skill directory (including its `SKILL.md`), for example `skills/plan` into `~/.agents/skills/`. For a single project, use that project's `.agents/skills/` directory. Copy `AGENTS.md` to the project root only after adapting it to the project.
+Copy a skill directory (including its `SKILL.md`), for example `skills/plan` into `~/.agents/skills/`. For a single project, use that project's `.agents/skills/` directory. To create project guidance manually, adapt `AGENTS.template.md` and save it as `AGENTS.md` in the project root. The template includes model routing; use `setup.py --project` without `--model-routing` to omit that optional section.
 
 ## Set auto `/compact`
 
