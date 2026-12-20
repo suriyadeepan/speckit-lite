@@ -5,11 +5,14 @@ I built these lightweight Codex skills to bring a clear, traceable feature workf
 ## Included skills
 
 - **analyze** — Find material gaps and inconsistencies in requirements, architecture, plans, and TODOs.
+- **autopilot** — Run a whole feature group end to end by driving `$orchestrate` feature by feature, resolving decisions with `$decide`, and pausing only at real gates (batched plan approval, headed-browser demo, escalations).
 - **converge** — Verify an implementation against its requirements and record remaining work.
-- **decide** — Resolve routine project decisions from available evidence and escalate gated decisions.
+- **decide** — Resolve project decisions autonomously using available evidence and the owner's standing invariants; escalate only when user input or approval is required.
 - **implement** — Implement approved TODO tasks with lineage, verification, and commit guidance.
+- **merge** — Merge the current feature branch into `main` via a GitHub PR, then switch locally to `main` and fast-forward pull. Use only on a pushed feature branch whose work is complete and tested.
 - **orchestrate** — Run the feature lifecycle from planning through convergence, continuing after plan approval.
 - **plan** — Turn requirements into an approved plan and ordered TODO.
+- **spec-updater** — Update a feature spec against a project journal or implementation history, reconciling what was decided, built, changed, or deferred.
 - **tasks** — Generate a dependency-ordered, traceable TODO from an approved plan.
 
 `AGENTS.template.md` is the source for optional project-level `AGENTS.md` guidance. It covers Git status, staging, commit and push rules, workflow through `$orchestrate` and `$decide`, testing, debugging, and infrastructure/security safeguards. Review and adapt the copied file to the target project's workflow.
@@ -66,6 +69,8 @@ Start Codex in your project, then walk a small feature through the skills. For e
 6. `$converge` : “Use the converge skill to verify the implementation against the requirements and record any remaining gaps.”
 
 For the complete lifecycle, use `$orchestrate`: it runs planning, waits for plan approval, then continues through tasks, analysis, implementation, and convergence. Use `$decide` to resolve routine choices from project evidence; it escalates decisions that need approval or user input. Project-specific instructions still apply, so review and adapt the copied `AGENTS.md` before using it.
+
+To run a whole feature group (e.g. F07 with F07.1, F07.2, ...) without driving each feature yourself, use `$autopilot`: it drives `$orchestrate` feature by feature and pauses only at real gates. Once a feature is converged and tested, use `$merge` to open/merge its GitHub PR and fast-forward local `main`. Use `$spec-updater` when an initial or existing spec needs reconciling with the project journal or implementation history.
 
 ## Manual install
 

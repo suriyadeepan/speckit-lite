@@ -1,7 +1,12 @@
 #!/bin/sh
-# Mirror ~/.agents/skills/ into this repository's skills/ directory.
+# Sync locally authored skills from ~/.agents/skills/ into this repository's skills/ directory.
+#
+# Only the allowlisted skills below are copied. Downloaded skills that may also
+# live in ~/.agents/skills/ (e.g. aws-*, find-skills) are intentionally skipped.
 
 set -eu
+
+SKILLS="analyze autopilot converge decide implement merge orchestrate plan spec-updater tasks"
 
 SCRIPT_DIR=$(CDPATH= cd "$(dirname "$0")" && pwd)
 REPO_ROOT=$(CDPATH= cd "$SCRIPT_DIR/.." && pwd)
@@ -13,50 +18,14 @@ if [ ! -d "$SOURCE" ]; then
     exit 1
 fi
 
-if [ -L "$DESTINATION" ]; then
-    printf 'Refusing to sync through symlinked destination: %s\n' "$DESTINATION" >&2
-    exit 1
-fi
+mkdir -p "$DESTINATION"
 
-TEMP_DIR=$(mktemp -d "$REPO_ROOT/.skills-sync.XXXXXX")
-BACKUP_DIR=
-
-cleanup() {
-    if [ -n "$BACKUP_DIR" ] && [ -d "$BACKUP_DIR" ]; then
-        if [ -e "$DESTINATION" ] || [ -L "$DESTINATION" ]; then
-            rm -rf "$BACKUP_DIR"
-        else
-            mv "$BACKUP_DIR" "$DESTINATION"
-        fi
+for name in $SKILLS; do
+    if [ ! -f "$SOURCE/$name/SKILL.md" ]; then
+        printf 'Skill not found: %s/%s/SKILL.md\n' "$SOURCE" "$name" >&2
+        exit 1
     fi
-    if [ -d "$TEMP_DIR" ]; then
-        rm -rf "$TEMP_DIR"
-    fi
-}
-trap cleanup EXIT
-trap 'exit 1' HUP INT TERM
-
-cp -R "$SOURCE/." "$TEMP_DIR/"
-
-if [ -e "$DESTINATION" ]; then
-    BACKUP_DIR="$REPO_ROOT/.skills-backup.$$"
-    mv "$DESTINATION" "$BACKUP_DIR"
-fi
-
-if ! mv "$TEMP_DIR" "$DESTINATION"; then
-    if [ -n "$BACKUP_DIR" ] && [ -d "$BACKUP_DIR" ]; then
-        mv "$BACKUP_DIR" "$DESTINATION"
-        BACKUP_DIR=
-    fi
-    printf 'Could not replace skills directory.\n' >&2
-    exit 1
-fi
-TEMP_DIR=
-
-if [ -n "$BACKUP_DIR" ]; then
-    rm -rf "$BACKUP_DIR"
-    BACKUP_DIR=
-fi
-
-trap - EXIT HUP INT TERM
-printf 'Skills synced from %s to %s\n' "$SOURCE" "$DESTINATION"
+    rm -rf "$DESTINATION/$name"
+    cp -R "$SOURCE/$name" "$DESTINATION/$name"
+    printf 'Synced %s\n' "$name"
+done

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Merge"
+  short_description: "Create a PR, merge it on GitHub if green, then switch to main and pull"

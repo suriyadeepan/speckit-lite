@@ -7,7 +7,18 @@ import shutil
 import sys
 from pathlib import Path
 
-SKILLS = ("analyze", "converge", "implement", "plan", "tasks")
+SKILLS = (
+    "analyze",
+    "autopilot",
+    "converge",
+    "decide",
+    "implement",
+    "merge",
+    "orchestrate",
+    "plan",
+    "spec-updater",
+    "tasks",
+)
 
 
 def main() -> int:
