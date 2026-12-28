@@ -72,7 +72,7 @@ skl-optimize status                       # show staged runs
 skl-optimize adopt --skill plan           # apply it (SkillOpt keeps a backup)
 ```
 
-Safety rules: nothing is adopted automatically (no scheduling in v1); only `SKILL.md` files under `~/.agents/skills/` are edited, never `AGENTS.md`; `skl-optimize` itself is excluded from optimization; repeatable `--skill` runs one targeted pass per named skill. In Codex you can also just use the `$skl-optimize` skill.
+Safety rules: nothing is adopted automatically (no scheduling in v1); only `SKILL.md` files under `~/.agents/skills/` are edited, never `AGENTS.md`; `skl-optimize` itself is excluded from optimization; repeatable `--skill` runs one targeted pass per named skill, each in its own unique working directory; dry runs never replace a staged real run; transcript evidence logging is disabled (`evidence_log: false` is added to the SkillOpt config only if absent, and a conflicting existing value stops the run). In Codex you can also just use the `$skl-optimize` skill.
 
 Run the tests (temp HOME, no network or model calls):
 

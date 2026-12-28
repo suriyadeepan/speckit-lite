@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from pathlib import Path
 
 SKILLOPT_REPO = "https://github.com/microsoft/SkillOpt"
@@ -158,7 +159,7 @@ def snapshot_sessions(src_home, tmp_home):
 
 
 def ensure_config():
-    """Add fanout keys only if absent. Returns True if config is usable."""
+    """Add required keys only if absent. Returns True if config is usable."""
     path = config_path()
     data = {}
     if path.is_file():
@@ -175,6 +176,8 @@ def ensure_config():
         conflicts.append("multi_skill_fanout")
     if "evolve_memory" in data and data["evolve_memory"] is not False:
         conflicts.append("evolve_memory")
+    if "evidence_log" in data and data["evidence_log"] is not False:
+        conflicts.append("evidence_log")
     if conflicts:
         print(
             "Config conflict: " + ", ".join(conflicts) + " in "
@@ -188,6 +191,9 @@ def ensure_config():
         changed = True
     if "evolve_memory" not in data:
         data["evolve_memory"] = False
+        changed = True
+    if "evidence_log" not in data:
+        data["evidence_log"] = False
         changed = True
     if changed:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -261,7 +267,7 @@ def ensure_skillopt(python, git):
 
 def fresh_project():
     stamp = time.strftime("%Y%m%dT%H%M%S")
-    path = optimize_root() / "work" / f"{stamp}-{os.getpid()}"
+    path = optimize_root() / "work" / f"{stamp}-{uuid.uuid4().hex}"
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -392,12 +398,15 @@ def cmd_run(args):
                 continue
             report_path, score_line = summarize_report(project)
             label = name or "preview"
-            print(f"[{label}] staged (not adopted). Project: {project}")
+            if dry:
+                print(f"[{label}] dry run only; nothing staged or registered for adoption. Project: {project}")
+            else:
+                print(f"[{label}] staged (not adopted). Project: {project}")
             if report_path:
                 print(f"[{label}] report: {report_path}")
             if score_line:
                 print(f"[{label}] scores: {score_line}")
-            if name:
+            if name and not dry:
                 runs[name] = str(project)
                 save_runs(runs)
                 print(f"[{label}] adopt with: skl-optimize adopt --skill {name}")

@@ -116,6 +116,7 @@ class OptimizeUnitTests(TempHomeCase):
         self.assertEqual(data["custom"], 1)
         self.assertIs(data["multi_skill_fanout"], True)
         self.assertIs(data["evolve_memory"], False)
+        self.assertIs(data["evidence_log"], False)
 
     def test_config_conflict_aborts_without_changes(self):
         mod = load_optimize()
@@ -162,3 +163,93 @@ class OptimizeCliTests(TempHomeCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UniqueProjectDirTests(TempHomeCase):
+    def test_unique_dirs_same_second_and_concurrent(self):
+        import concurrent.futures
+
+        mod = load_optimize()
+        with mock.patch.object(mod, "home", return_value=self.home):
+            paths = [mod.fresh_project() for _ in range(5)]
+            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                paths += list(pool.map(lambda _: mod.fresh_project(), range(16)))
+        self.assertEqual(len(paths), 21)
+        self.assertEqual(len({str(p) for p in paths}), 21)
+        for path in paths:
+            self.assertTrue(path.is_dir())
+            self.assertEqual(path.parent.name, "work")
+
+
+class DryRunRegistryTests(TempHomeCase):
+    def _run_with_mocks(self, mod, argv):
+        calls = []
+
+        def fake_upstream(venv_py, verb, extra, project):
+            calls.append((verb, Path(project)))
+            return subprocess.CompletedProcess([], 0, stdout="{}", stderr="")
+
+        args = mod.build_parser().parse_args(argv)
+        with mock.patch.object(mod, "home", return_value=self.home), \
+             mock.patch.object(mod, "preflight", return_value=("py", "git", "codex")), \
+             mock.patch.object(mod, "snapshot_sessions", return_value=1), \
+             mock.patch.object(mod, "ensure_skillopt", return_value=Path("/fake/python")), \
+             mock.patch.object(mod, "run_upstream", side_effect=fake_upstream), \
+             mock.patch.object(mod, "summarize_report", return_value=(None, "")):
+            rc = mod.cmd_run(args)
+        return rc, calls
+
+    def setUp(self):
+        super().setUp()
+        skill_md = self.home / ".agents" / "skills" / "decide" / "SKILL.md"
+        skill_md.parent.mkdir(parents=True)
+        skill_md.write_text("# decide\n", encoding="utf-8")
+
+    def test_dry_run_does_not_register_adoption_candidate(self):
+        mod = load_optimize()
+        rc, calls = self._run_with_mocks(mod, ["run", "--skill", "decide", "--dry-run"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(calls[0][0], "dry-run")
+        with mock.patch.object(mod, "home", return_value=self.home):
+            self.assertEqual(mod.load_runs(), {})
+
+    def test_real_proposal_survives_later_dry_run_and_stays_adoptable(self):
+        mod = load_optimize()
+        with mock.patch.object(mod, "home", return_value=self.home):
+            rc, real_calls = self._run_with_mocks(mod, ["run", "--skill", "decide", "--yes"])
+            self.assertEqual(rc, 0)
+            registered = mod.load_runs().get("decide")
+            self.assertTrue(registered)
+            self.assertEqual(Path(registered), real_calls[0][1])
+            rc, dry_calls = self._run_with_mocks(mod, ["run", "--skill", "decide", "--dry-run"])
+            self.assertEqual(rc, 0)
+            self.assertNotEqual(dry_calls[0][1], Path(registered))
+            # Registry still points at the real, adoptable run.
+            self.assertEqual(mod.load_runs().get("decide"), registered)
+            self.assertTrue(Path(registered).is_dir())
+
+
+class EvidenceLogConfigTests(TempHomeCase):
+    def _write_config(self, data):
+        cfg = self.home / ".skillopt-sleep" / "config.json"
+        cfg.parent.mkdir(parents=True, exist_ok=True)
+        cfg.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+        return cfg
+
+    def test_evidence_log_disabled_by_default_and_existing_values_preserved(self):
+        mod = load_optimize()
+        cfg = self._write_config({"backend": "codex", "custom": 7})
+        with mock.patch.object(mod, "home", return_value=self.home):
+            self.assertTrue(mod.ensure_config())
+        data = json.loads(cfg.read_text(encoding="utf-8"))
+        self.assertIs(data["evidence_log"], False)
+        self.assertEqual(data["backend"], "codex")
+        self.assertEqual(data["custom"], 7)
+
+    def test_conflicting_evidence_log_true_aborts_without_changes(self):
+        mod = load_optimize()
+        cfg = self._write_config({"evidence_log": True, "custom": 1})
+        before = cfg.read_text(encoding="utf-8")
+        with mock.patch.object(mod, "home", return_value=self.home):
+            self.assertFalse(mod.ensure_config())
+        self.assertEqual(cfg.read_text(encoding="utf-8"), before)
