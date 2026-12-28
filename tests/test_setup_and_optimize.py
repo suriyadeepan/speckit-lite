@@ -253,3 +253,26 @@ class EvidenceLogConfigTests(TempHomeCase):
         with mock.patch.object(mod, "home", return_value=self.home):
             self.assertFalse(mod.ensure_config())
         self.assertEqual(cfg.read_text(encoding="utf-8"), before)
+
+
+class AdoptFallbackTests(TempHomeCase):
+    def test_adopt_falls_back_to_legacy_pair_when_no_per_skill_proposals(self):
+        mod = load_optimize()
+        fake_venv = self.home / "venv-python"
+        fake_venv.write_text("", encoding="utf-8")
+        calls = []
+
+        def fake_upstream(venv_py, verb, extra, project):
+            calls.append((verb, list(extra), Path(project)))
+            if "--skill" in extra:
+                return subprocess.CompletedProcess([], 2, stdout='{"error": "no_staged_skills"}', stderr="")
+            return subprocess.CompletedProcess([], 0, stdout="{}", stderr="")
+
+        with mock.patch.object(mod, "home", return_value=self.home):
+            mod.save_runs({"decide": "/tmp/some-project"})
+            args = mod.build_parser().parse_args(["adopt", "--skill", "decide"])
+            with mock.patch.object(mod, "venv_python", return_value=fake_venv), \
+                 mock.patch.object(mod, "run_upstream", side_effect=fake_upstream):
+                self.assertEqual(mod.cmd_adopt(args), 0)
+        self.assertEqual(len(calls), 2)
+        self.assertNotIn("--skill", calls[1][1])
