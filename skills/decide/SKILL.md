@@ -5,6 +5,8 @@ description: Resolve project decisions autonomously using available evidence and
 
 # Decide
 
+_Optimized using SkillOpt-Sleep (`skl-optimize`) from past Codex chats; see the learned block at the end of this file._
+
 Input: decision, options and current task context.
 
 1. Check evidence in order; stop when sufficient:
