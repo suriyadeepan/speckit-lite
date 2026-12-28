@@ -288,11 +288,14 @@ def summarize_report(project):
     except (OSError, ValueError):
         return path, line
     flat = {}
+    for key in ("baseline_score", "candidate_score"):
+        if isinstance(data.get(key), (int, float)):
+            flat[key] = data[key]
 
     def walk(obj):
         if isinstance(obj, dict):
             for key, val in obj.items():
-                if isinstance(val, (int, float)) and any(
+                if isinstance(val, (int, float)) and str(key) not in flat and any(
                     token in str(key).lower() for token in ("score", "before", "after", "val", "accuracy")
                 ):
                     flat[str(key)] = val
