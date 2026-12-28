@@ -276,3 +276,4 @@ class AdoptFallbackTests(TempHomeCase):
                 self.assertEqual(mod.cmd_adopt(args), 0)
         self.assertEqual(len(calls), 2)
         self.assertNotIn("--skill", calls[1][1])
+        self.assertIn("--target-skill-path", calls[1][1])

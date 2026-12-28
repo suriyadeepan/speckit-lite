@@ -462,7 +462,10 @@ def cmd_adopt(args):
         if done.returncode != 0 and "no_staged_skills" in (done.stdout or ""):
             # Runs made with --target-skill-path stage a legacy skill pair,
             # not per-skill proposals; adopt those without --skill.
-            done = run_upstream(venv_py, "adopt", [], Path(project))
+            legacy_extra = []
+            if name:
+                legacy_extra = ["--target-skill-path", str(skills_root() / name / "SKILL.md")]
+            done = run_upstream(venv_py, "adopt", legacy_extra, Path(project))
         if done.returncode != 0:
             failures += 1
             print(f"Adopt failed for '{name}' (exit {done.returncode}). SkillOpt keeps backups; live skill unchanged unless it reported success.")
