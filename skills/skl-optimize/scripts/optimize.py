@@ -481,7 +481,7 @@ def build_parser():
     p_run = sub.add_parser("run", help="stage an optimization (never auto-adopts)")
     p_run.add_argument("--skill", action="append", default=[],
                        help="skill name to optimize (repeatable); required for a real run")
-    p_run.add_argument("--sessions", type=int, default=30)
+    p_run.add_argument("--sessions", type=int, default=60)
     p_run.add_argument("--tasks", type=int, default=10)
     p_run.add_argument("--dry-run", action="store_true", help="mock backend, report only")
     p_run.add_argument("--yes", action="store_true", help="confirm without prompting")

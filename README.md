@@ -80,7 +80,7 @@ Think of it in three steps: **look, try, keep**. Nothing changes in your skills 
    ```sh
    skl-optimize run --skill plan --dry-run
    ```
-2. **Try it for real.** This reads up to the last 30 chats, learns lessons, and saves a *proposal*. Your live skill is still untouched. It uses some Codex quota:
+2. **Try it for real.** This reads up to the last 60 chats, learns lessons, and saves a *proposal*. Your live skill is still untouched. It uses some Codex quota:
    ```sh
    skl-optimize run --skill plan --yes
    ```
@@ -97,7 +97,7 @@ Think of it in three steps: **look, try, keep**. Nothing changes in your skills 
 Helpful variations:
 
 - **One skill at a time:** `--skill plan` (you can repeat it: `--skill plan --skill tasks`).
-- **Bigger or smaller look-back:** defaults are `--sessions 30 --tasks 10`. The session cap takes your most recent threads first, so with the default a run may only reach back a few days if you have many recent chats — older threads are skipped, not deleted. To include older history, raise the caps, for example `--sessions 100 --tasks 20`. Bigger caps cost more time and Codex quota; smaller caps are faster and cheaper.
+- **Bigger or smaller look-back:** defaults are `--sessions 60 --tasks 10`. The session cap takes your most recent threads first, so with the default a run may only reach back a few days if you have many recent chats — older threads are skipped, not deleted. To include older history, raise the caps, for example `--sessions 100 --tasks 20`. Bigger caps cost more time and Codex quota; smaller caps are faster and cheaper.
 - **No terminal?** In Codex chat, just say `$skl-optimize` or "optimize my skills" — the skill walks you through the same steps and asks before anything real runs.
 - **Not sure what a run did?** Run `skl-optimize status` any time. If a run failed, the message tells you the one fix needed (for example, run `codex login`).
 
