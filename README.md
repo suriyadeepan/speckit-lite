@@ -72,6 +72,35 @@ skl-optimize status                       # show staged runs
 skl-optimize adopt --skill plan           # apply it (SkillOpt keeps a backup)
 ```
 
+### Quick tutorial
+
+Think of it in three steps: **look, try, keep**. Nothing changes in your skills until the last step.
+
+1. **Look first (safe preview).** This only counts your past chats. It calls no model and changes nothing:
+   ```sh
+   skl-optimize run --skill plan --dry-run
+   ```
+2. **Try it for real.** This reads up to the last 30 chats, learns lessons, and saves a *proposal*. Your live skill is still untouched. It uses some Codex quota:
+   ```sh
+   skl-optimize run --skill plan --yes
+   ```
+3. **Read the proposal before you keep it.** `status` shows your staged runs and where each proposal lives. Open the proposal file and compare it with your current skill:
+   ```sh
+   skl-optimize status
+   diff -u ~/.agents/skills/plan/SKILL.md ~/.speckit-lite/optimize/work/<run-folder>/.skillopt-sleep/staging/*/proposed_SKILL.md
+   ```
+4. **Keep it only if you like it.** Adopting applies the proposal. SkillOpt saves a backup first, so you can undo by restoring that backup file:
+   ```sh
+   skl-optimize adopt --skill plan
+   ```
+
+Helpful variations:
+
+- **One skill at a time:** `--skill plan` (you can repeat it: `--skill plan --skill tasks`).
+- **Bigger or smaller look-back:** add `--sessions 50 --tasks 20` (defaults are 30 and 10).
+- **No terminal?** In Codex chat, just say `$skl-optimize` or "optimize my skills" — the skill walks you through the same steps and asks before anything real runs.
+- **Not sure what a run did?** Run `skl-optimize status` any time. If a run failed, the message tells you the one fix needed (for example, run `codex login`).
+
 Safety rules: nothing is adopted automatically (no scheduling in v1); only `SKILL.md` files under `~/.agents/skills/` are edited, never `AGENTS.md`; `skl-optimize` itself is excluded from optimization; repeatable `--skill` runs one targeted pass per named skill, each in its own unique working directory; dry runs never replace a staged real run; transcript evidence logging is disabled (`evidence_log: false` is added to the SkillOpt config only if absent, and a conflicting existing value stops the run). In Codex you can also just use the `$skl-optimize` skill.
 
 Run the tests (temp HOME, no network or model calls):
