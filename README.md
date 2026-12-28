@@ -13,6 +13,7 @@ I built these lightweight Codex skills to bring a clear, traceable feature workf
 - **orchestrate** — Run the feature lifecycle from planning through convergence, continuing after plan approval.
 - **plan** — Turn requirements into an approved plan and ordered TODO.
 - **spec-updater** — Update a feature spec against a project journal or implementation history, reconciling what was decided, built, changed, or deferred.
+- **skl-optimize** — Optimize installed skills from Codex chat history with SkillOpt-Sleep: stage a proposed `SKILL.md`, review it, then adopt it explicitly.
 - **tasks** — Generate a dependency-ordered, traceable TODO from an approved plan.
 
 `AGENTS.template.md` is the source for optional project-level `AGENTS.md` guidance. It covers Git status, staging, commit and push rules, workflow through `$orchestrate` and `$decide`, testing, debugging, and infrastructure/security safeguards. Review and adapt the copied file to the target project's workflow.
@@ -54,6 +55,29 @@ To update or replace already installed skills, run:
 
 ```sh
 python speckit-lite/setup.py --update --project /path/to/your/project
+```
+
+`--update` never overwrites a skill you changed locally (for example by adopting an optimization): installed file hashes are recorded, changed skills are kept with a warning, and `--force` replaces them only after backing them up to `~/.agents/skills-backups/`.
+
+The installer also puts a `skl-optimize` command in `~/.local/bin/` (`skl-optimize.cmd` on Windows) and warns if that folder is not on your `PATH` (it never edits shell profiles).
+
+## Optimize your skills (`skl-optimize`)
+
+`skl-optimize` improves installed skills using your Codex chat history, via [SkillOpt-Sleep](https://github.com/microsoft/SkillOpt) pinned to a fixed commit (cloned on first use into `~/.speckit-lite/optimize/`; nothing is downloaded at install time). It needs Python 3.10+, `git`, and a logged-in `codex`. A real run sends chat excerpts to your model provider and uses Codex quota; a dry run uses a mock backend and changes nothing.
+
+```sh
+skl-optimize run --skill plan --dry-run   # preview: counts only, no model calls
+skl-optimize run --skill plan --yes       # stage a proposed new SKILL.md for plan
+skl-optimize status                       # show staged runs
+skl-optimize adopt --skill plan           # apply it (SkillOpt keeps a backup)
+```
+
+Safety rules: nothing is adopted automatically (no scheduling in v1); only `SKILL.md` files under `~/.agents/skills/` are edited, never `AGENTS.md`; `skl-optimize` itself is excluded from optimization; repeatable `--skill` runs one targeted pass per named skill. In Codex you can also just use the `$skl-optimize` skill.
+
+Run the tests (temp HOME, no network or model calls):
+
+```sh
+python3 -m unittest discover -s tests -v
 ```
 
 Restart Codex or start a new session after installing so it discovers the skills.
