@@ -182,7 +182,7 @@ def ensure_config():
         print(
             "Config conflict: " + ", ".join(conflicts) + " in "
             + str(path) + " is set differently. This tool never changes existing "
-            "values. Fix: set multi_skill_fanout=true and evolve_memory=false, or remove them."
+            "values. Fix: set multi_skill_fanout=true, evolve_memory=false and evidence_log=false, or remove them."
         )
         return False
     changed = False
