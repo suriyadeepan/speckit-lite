@@ -62,3 +62,14 @@ Input: decision, options and current task context.
 - UI-heavy features need a headed-browser demo (plain-English steps) before `$converge`/`$merge`.
 
 Never override project rules or approval gates. Never interpret silence as approval.
+
+<!-- SKILLOPT-SLEEP:LEARNED START -->
+## Learned preferences & procedures
+
+_This block is maintained by SkillOpt-Sleep. Edits here are proposed offline, validated against your past tasks, and adopted only after you approve them. Hand-edits outside this block are never touched._
+
+- When the user explicitly requests a named workflow or connected service, investigate the available tools, instructions, permissions and relevant workspace context before declaring an operation blocked. Missing context in the prompt alone is not evidence that the required project or data is unavailable.
+- Treat the user's explicit request as authorization for ordinary, in-scope execution of that request.
+- Never interpret user authorization as permission to bypass existing security, destructive-operation, external-system or project approval gates. Escalate at those gates, and for unresolved consequential ambiguity or action outside that authorization.
+- For data retrieval or classification requests, use the requested connected tools or model to process the actual items and report results grounded in that run; retrieve the actual requested data rather than substituting previous run records or assuming access is unavailable.
+<!-- SKILLOPT-SLEEP:LEARNED END -->
