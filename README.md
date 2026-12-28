@@ -19,7 +19,7 @@ I built these lightweight Codex skills to bring a clear, traceable feature workf
 
 ## Install
 
-Requirements: Python 3.8 or newer. Clone the repository once, then run the installer. It installs the skills into `~/.agents/skills/` and can copy `AGENTS.template.md` into a project as `AGENTS.md`. Model routing is optional and is included only when you pass `--model-routing` with `--project`.
+Requirements: Python 3.8 or newer. Clone the repository once, then run the installer. It installs the skills into `~/.agents/skills/` and can copy `AGENTS.template.md` into a project as `AGENTS.md`. Model routing is optional and is included only when you pass `--model-routing` with `--project`. Plain-English communication is optional and is included only when you pass `--in-english` with `--project`.
 
 macOS or Linux:
 
@@ -28,10 +28,11 @@ git clone https://github.com/suriyadeepan/speckit-lite.git
 python speckit-lite/setup.py --project /path/to/your/project
 ```
 
-To include the optional model-routing section:
+To include the optional model-routing section and/or the plain-English communication line (agent answers in simple, plain English, concisely, without unexplained jargon):
 
 ```sh
 python speckit-lite/setup.py --project /path/to/your/project --model-routing
+python speckit-lite/setup.py --project /path/to/your/project --in-english
 ```
 
 On systems where the command is `python3`:
@@ -47,7 +48,7 @@ git clone https://github.com/suriyadeepan/speckit-lite.git
 py .\speckit-lite\setup.py --project "C:\path\to\your\project"
 ```
 
-Review the copied `AGENTS.md` and adapt it to the project as needed. On Windows, skills are installed under the current user's home directory. `--model-routing` requires `--project`.
+Review the copied `AGENTS.md` and adapt it to the project as needed. On Windows, skills are installed under the current user's home directory. `--model-routing` and `--in-english` each require `--project`.
 
 To update or replace already installed skills, run:
 
@@ -74,7 +75,7 @@ To run a whole feature group (e.g. F07 with F07.1, F07.2, ...) without driving e
 
 ## Manual install
 
-Copy a skill directory (including its `SKILL.md`), for example `skills/plan` into `~/.agents/skills/`. For a single project, use that project's `.agents/skills/` directory. To create project guidance manually, adapt `AGENTS.template.md` and save it as `AGENTS.md` in the project root. The template includes model routing; use `setup.py --project` without `--model-routing` to omit that optional section.
+Copy a skill directory (including its `SKILL.md`), for example `skills/plan` into `~/.agents/skills/`. For a single project, use that project's `.agents/skills/` directory. To create project guidance manually, adapt `AGENTS.template.md` and save it as `AGENTS.md` in the project root. The template includes model routing and the plain-English communication line as optional sections; use `setup.py --project` without `--model-routing` and/or `--in-english` to omit them.
 
 ## Set auto `/compact`
 

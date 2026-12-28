@@ -31,3 +31,6 @@
 - Give agents exact file paths and minimal context for prompt caching. Never send `architect` a full repository dump.
 - Keep approval gates and `$orchestrate` / `$decide` authoritative. Parent owns validation, tests, Git operations, and TODO/status updates.
 - Start fresh sessions for unrelated tickets. If an agent/model is unavailable, fall back to the parent when practical and report it.
+
+<!-- Optional section: include with setup.py --in-english -->
+- **Communication:** Always answer in simple, plain English and keep it concise — short sentences, everyday words, no jargon without a quick explanation. If a technical term is needed, explain it briefly in plain words.

@@ -38,10 +38,17 @@ def main() -> int:
         action="store_true",
         help="include the optional model-routing section in the project AGENTS.md",
     )
+    parser.add_argument(
+        "--in-english",
+        action="store_true",
+        help="include the optional plain-English communication line in the project AGENTS.md",
+    )
     args = parser.parse_args()
 
     if args.model_routing and not args.project:
         parser.error("--model-routing requires --project")
+    if args.in_english and not args.project:
+        parser.error("--in-english requires --project")
 
     repo = Path(__file__).resolve().parent
     project = args.project.expanduser().resolve() if args.project else None
@@ -81,7 +88,14 @@ def main() -> int:
             content = template.read_text(encoding="utf-8")
             if not args.model_routing:
                 content = re.sub(
-                    r"\n?<!-- Optional section: include with setup\.py --model-routing -->\n## Model routing\n.*?(?=\Z)",
+                    r"\n?<!-- Optional section: include with setup\.py --model-routing -->\n## Model routing\n.*?(?=\n?<!-- Optional section: include with setup\.py --in-english -->|\Z)",
+                    "\n",
+                    content,
+                    flags=re.DOTALL,
+                )
+            if not args.in_english:
+                content = re.sub(
+                    r"\n?<!-- Optional section: include with setup\.py --in-english -->\n- \*\*Communication:\*\*.*?(?=\Z)",
                     "\n",
                     content,
                     flags=re.DOTALL,
