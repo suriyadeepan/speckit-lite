@@ -5,6 +5,8 @@ description: Run a whole feature group (e.g. F07 with F07.1, F07.2, ...) end to 
 
 # Autopilot
 
+_Optimized using SkillOpt-Sleep (`skl-optimize`) from past Codex chats; see the learned block at the end of this file._
+
 Input: feature group ID (e.g. `F07`) + optional `--approval=group|feature` (default `group`), `--from=F07.3`, `--only=F07.2`.
 
 Autopilot sits above `$orchestrate`. It owns ordering, batching, gates, merging and resume. It never replaces `$orchestrate`, `$decide`, `$plan`, `$converge` or `$merge`, and never bypasses `AGENTS.md`, tests or approval gates.
@@ -72,3 +74,13 @@ Concise status after every stop:
 - Open follow-ups (non-blocking) and journal entries added
 
 Never hide failures, skipped checks or caveats.
+
+<!-- SKILLOPT-SLEEP:LEARNED START -->
+## Learned preferences & procedures
+
+_This block is maintained by SkillOpt-Sleep. Edits here are proposed offline, validated against your past tasks, and adopted only after you approve them. Hand-edits outside this block are never touched._
+
+- Before declaring a run blocked because the current directory lacks project files, inspect available workspace context, connected tools and relevant recent project materials for the repository and its active feature group. Missing files in the current directory alone do not establish that the project is unavailable.
+- Use the user's recorded decisions and the best-supported active feature group from project context to guide the run. A missing group ID in the latest message alone is not a blocker when the project context identifies the intended group; do not invent scope when it remains unclear.
+- Carry the user's explicitly authorized deployment scope through the workflow, while honoring project, security and approval gates. Do not broaden deployment scope based on assumptions.
+<!-- SKILLOPT-SLEEP:LEARNED END -->
