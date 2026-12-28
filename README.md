@@ -63,7 +63,7 @@ The installer also puts a `skl-optimize` command in `~/.local/bin/` (`skl-optimi
 
 ## Optimize your skills (`skl-optimize`)
 
-`skl-optimize` improves installed skills using your Codex chat history, via [SkillOpt-Sleep](https://github.com/microsoft/SkillOpt) pinned to a fixed commit (cloned on first use into `~/.speckit-lite/optimize/`; nothing is downloaded at install time). It needs Python 3.10+, `git`, and a logged-in `codex`. A real run sends chat excerpts to your model provider and uses Codex quota; a dry run uses a mock backend and changes nothing.
+`skl-optimize` improves installed skills using your Codex chat history, via SkillOpt-Sleep from Microsoft's [SkillOpt](https://github.com/microsoft/skillopt) project, pinned to a fixed commit (cloned on first use into `~/.speckit-lite/optimize/`; nothing is downloaded at install time). It needs Python 3.10+, `git`, and a logged-in `codex`. A real run sends chat excerpts to your model provider and uses Codex quota; a dry run uses a mock backend and changes nothing.
 
 ```sh
 skl-optimize run --skill plan --dry-run   # preview: counts only, no model calls
